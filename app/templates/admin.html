@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <title>{{ shop_name }} — অর্ডার ড্যাশবোর্ড</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif; margin: 24px; color: #222; }
+    h1 { margin: 0 0 8px; }
+    .meta { color: #666; margin-bottom: 16px; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { border: 1px solid #ddd; padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #f4f4f6; }
+    tr:nth-child(even) td { background: #fafafa; }
+    .status { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .status.pending { background: #fff4cc; color: #7a5b00; }
+    .status.confirmed { background: #cfe8ff; color: #0a4a82; }
+    .status.shipped { background: #dff3dd; color: #1e5a1e; }
+    .status.delivered { background: #d6f5e1; color: #065f27; }
+    .status.cancelled { background: #f8d7da; color: #842029; }
+    form.inline { display: inline-flex; gap: 4px; }
+    select, button { padding: 4px 8px; font-size: 13px; }
+    .filters { margin: 12px 0 20px; display: flex; gap: 12px; align-items: center; }
+    .filters a { color: #0a4a82; text-decoration: none; }
+    .filters a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <h1>{{ shop_name }}</h1>
+  <div class="meta">অর্ডার ড্যাশবোর্ড — সর্বশেষ ২০০টি</div>
+
+  <div class="filters">
+    ফিল্টার:
+    <a href="/admin/orders?token={{ token }}">সব</a>
+    <a href="/admin/orders?token={{ token }}&status=pending">Pending</a>
+    <a href="/admin/orders?token={{ token }}&status=confirmed">Confirmed</a>
+    <a href="/admin/orders?token={{ token }}&status=shipped">Shipped</a>
+    <a href="/admin/orders?token={{ token }}&status=delivered">Delivered</a>
+    <a href="/admin/orders?token={{ token }}&status=cancelled">Cancelled</a>
+    <span style="margin-left:auto">
+      <a href="/admin/customers?token={{ token }}">কাস্টমার তালিকা →</a>
+    </span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>তারিখ</th>
+        <th>কাস্টমার</th>
+        <th>ফোন</th>
+        <th>প্রোডাক্ট</th>
+        <th>সাইজ / রং</th>
+        <th>Qty</th>
+        <th>মোট</th>
+        <th>ঠিকানা</th>
+        <th>স্ট্যাটাস</th>
+        <th>পরিবর্তন</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in orders %}
+      <tr>
+        <td>{{ o.id }}</td>
+        <td>{{ o.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td>{{ o.customer.name or "—" }}</td>
+        <td>{{ o.customer.phone or "—" }}</td>
+        <td>{{ o.product_name }}<br><small>{{ o.product_sku }}</small></td>
+        <td>{{ o.size or "—" }} / {{ o.color or "—" }}</td>
+        <td>{{ o.quantity }}</td>
+        <td>{{ currency }}{{ o.total_price }}</td>
+        <td>{{ o.address }}</td>
+        <td><span class="status {{ o.status }}">{{ o.status }}</span></td>
+        <td>
+          <form class="inline" method="post" action="/admin/orders/{{ o.id }}/status">
+            <input type="hidden" name="token" value="{{ token }}">
+            <select name="new_status">
+              <option value="pending" {% if o.status=='pending' %}selected{% endif %}>pending</option>
+              <option value="confirmed" {% if o.status=='confirmed' %}selected{% endif %}>confirmed</option>
+              <option value="shipped" {% if o.status=='shipped' %}selected{% endif %}>shipped</option>
+              <option value="delivered" {% if o.status=='delivered' %}selected{% endif %}>delivered</option>
+              <option value="cancelled" {% if o.status=='cancelled' %}selected{% endif %}>cancelled</option>
+            </select>
+            <button type="submit">আপডেট</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="11" style="text-align:center; color:#888;">কোনো অর্ডার নেই।</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>
